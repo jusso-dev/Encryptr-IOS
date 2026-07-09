@@ -1,0 +1,53 @@
+# SwiftLint configuration for Encryptr.
+# Rules tuned for a SwiftUI + Swift 6 concurrency codebase.
+
+included:
+  - Encryptr
+  - EncryptrTests
+
+excluded:
+  - "**/.build"
+  - "**/DerivedData"
+
+disabled_rules:
+  - todo                # tracked separately; not a build failure
+  - trailing_comma      # multiline literals use trailing commas by choice
+  - inclusive_language  # "master key" is standard cryptographic terminology
+  - nesting             # provider-local request/response DTOs stay grouped
+
+opt_in_rules:
+  - empty_count
+  - closure_spacing
+  - explicit_init
+  - first_where
+  - contains_over_filter_count
+  - redundant_nil_coalescing
+  - toggle_bool
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+
+type_body_length:
+  warning: 400
+  error: 600
+
+file_length:
+  warning: 500
+  error: 800
+
+function_body_length:
+  warning: 80
+  error: 140
+
+identifier_name:
+  min_length: 2
+  excluded:
+    - id
+    - a
+    - b
+    - x
+
+cyclomatic_complexity:
+  warning: 12

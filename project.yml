@@ -1,0 +1,66 @@
+name: Encryptr
+options:
+  bundleIdPrefix: com.justinmiddler
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  xcodeVersion: "26.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 1.0.0
+    GENERATE_INFOPLIST_FILE: YES
+
+targets:
+  Encryptr:
+    type: application
+    platform: iOS
+    sources:
+      - path: Encryptr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.justinmiddler.encryptr
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Encryptr uses Face ID to unlock your encrypted conversations."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_PREVIEWS: YES
+    entitlements:
+      path: Encryptr/Encryptr.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.justinmiddler.encryptr
+
+  EncryptrTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: EncryptrTests
+    dependencies:
+      - target: Encryptr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.justinmiddler.encryptr.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Encryptr.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Encryptr"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Encryptr:
+    build:
+      targets:
+        Encryptr: all
+        EncryptrTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - EncryptrTests
+      gatherCoverageData: true

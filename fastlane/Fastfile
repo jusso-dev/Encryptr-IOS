@@ -1,0 +1,55 @@
+default_platform(:ios)
+
+# The Xcode project is generated from project.yml by XcodeGen, so every lane
+# regenerates it first — the .xcodeproj is intentionally git-ignored.
+XCODEPROJ = "Encryptr.xcodeproj"
+SCHEME = "Encryptr"
+
+platform :ios do
+  before_all do
+    xcodegen(spec: "project.yml") if `which xcodegen`.strip != ""
+  end
+
+  desc "Run the unit test suite on a simulator"
+  lane :test do
+    run_tests(
+      project: XCODEPROJ,
+      scheme: SCHEME,
+      devices: [ENV.fetch("SIMULATOR_DEVICE", "iPhone 17 Pro")],
+      code_coverage: true,
+      result_bundle: true
+    )
+  end
+
+  desc "Build a signed release archive"
+  lane :build do
+    build_app(
+      project: XCODEPROJ,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      clean: true
+    )
+  end
+
+  desc "Build and upload a TestFlight beta"
+  lane :beta do
+    setup_ci if ENV["CI"]
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_CONTENT"],
+      is_key_content_base64: true
+    )
+    increment_build_number(
+      build_number: ENV["GITHUB_RUN_NUMBER"] || Time.now.strftime("%Y%m%d%H%M"),
+      xcodeproj: XCODEPROJ
+    )
+    build
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end

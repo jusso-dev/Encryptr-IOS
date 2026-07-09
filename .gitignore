@@ -1,0 +1,14 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+build/
+*.xcodeproj
+!project.yml
+*.ipa
+*.dSYM.zip
+*.dSYM
+fastlane/report.xml
+fastlane/screenshots/**/*.png
+fastlane/test_output
+.build/
+.swiftpm/
